@@ -224,7 +224,7 @@ document.addEventListener("DOMContentLoaded", (event) => {
     opacity: 1,
     ease: "power2.out",
     stagger: 0.22,
-    ScrollTrigger: {
+    scrollTrigger: {
       trigger: ".feature_list",
       start: "top 55%",
       // - onEnter, onLeave, onEnterBack, and onLeaveBack
@@ -266,7 +266,7 @@ document.addEventListener("DOMContentLoaded", (event) => {
     ease: "power2.out",
     stagger: 0.08,
     duration: 0.8,
-    ScrollTrigger: {
+    scrollTrigger: {
       trigger: ".feature_list",
       start: "top 55%",
       // - onEnter, onLeave, onEnterBack, and onLeaveBack
