@@ -143,7 +143,7 @@ document.addEventListener("DOMContentLoaded", (event) => {
   updateActiveFromViewport("#hero");
 
   gsap
-    .timeline({ defaults: { duration: 0.8, ease: "power2.out" } })
+    .timeline({ default: { duration: 0.8, ease: "power2.out" } })
     .to(".hero_title", { y: 0, opacity: 1 })
     .to(".hero_sub", { y: 0, opacity: 1 }, "<0.12")
     .to(".hero_cta", { y: 0, opacity: 1 }, "<0.12");
@@ -224,7 +224,7 @@ document.addEventListener("DOMContentLoaded", (event) => {
     opacity: 1,
     ease: "power2.out",
     stagger: 0.22,
-    scrollTrigger: {
+    ScrollTrigger: {
       trigger: ".feature_list",
       start: "top 55%",
       // - onEnter, onLeave, onEnterBack, and onLeaveBack
@@ -266,7 +266,7 @@ document.addEventListener("DOMContentLoaded", (event) => {
     ease: "power2.out",
     stagger: 0.08,
     duration: 0.8,
-    scrollTrigger: {
+    ScrollTrigger: {
       trigger: ".feature_list",
       start: "top 55%",
       // - onEnter, onLeave, onEnterBack, and onLeaveBack
@@ -312,23 +312,32 @@ document.addEventListener("DOMContentLoaded", (event) => {
       )
     `;
     });
-    card.addEventListener('mouseleave',()=>{
-      glass.style.background = 'transparent';
-    })
+    card.addEventListener("mouseleave", () => {
+      glass.style.background = "transparent";
+    });
   });
 
   //카드 안쪽 레이어를 마우스 위치에 맞춰 살짝 기울인다
   //rotateX rotateY만 바꾸기
-  document.querySelectorAll('.tit_card').forEach((card)=> {
-    const layer = card.querySelector('.tit_layer');
+  document.querySelectorAll(".tit_card").forEach((card) => {
+    const layer = card.querySelector(".tit_layer");
     //레이어가 없으면 이 카드는 건너뛴다
-    if(!layer) return;
+    if (!layer) return;
 
     //카드 위에서 마우스를 움직일 때 기울기 값을 계산
-    card.addEventListener('mousemove', (e) => {
+    card.addEventListener("mousemove", (e) => {
       const rect = card.getBoundingClientRect();
       const px = (e.clientX - rect.left) / rect.width;
-      const py = (e.cli)
-    })
-  })
+      const py = (e.clientY - rect.top) / rect.height;
+      //위아래 위치를 rotateX, Y 각도로 바꾼다
+      const rx = (px - 0.5) * 15;
+      const ry = (py - 0.5) * -22;
+      //계산한 각도를 안쪽 레이어 transform에 적용
+      layer.style.transform = `translateZ(0) rotateX(${rx}deg) rotateY(${ry}deg)`;
+
+      card.addEventListener("mouseleave", () => {
+        layer.style.transform = `translateZ(0) rotateX(0deg) rotateY(0deg)`;
+      });
+    });
+  });
 }); //end
