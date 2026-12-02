@@ -386,6 +386,16 @@
       let onStartCalled = false;
       let onCompleteCalled = false;
       // 여기에 작성
+      gsap.to("#cb", {
+        x: 50,
+        duration: 0.2,
+        onStart: () => {
+          onStartCalled = true;
+        },
+        onComplete: () => {
+          onCompleteCalled = true;
+        },
+      });
 
       setTimeout(
         () => check(10, [onStartCalled, onCompleteCalled], [true, true]),
@@ -403,6 +413,11 @@
       gsap.set("#rel", { x: 50, y: 50 }); // (수정하지 마세요)
       let relTween;
       // 여기에 작성
+      relTween = gsap.to("#rel", {
+        x: "+=100",
+        y: "-=20",
+        duration: 1,
+      });
 
       relTween?.progress(1);
       check(11, [g("#rel", "x"), g("#rel", "y")], [150, 30]); // (수정하지 마세요)
@@ -419,6 +434,19 @@
       // ▶ 기대 결과: 채점 코드가 mouseenter 를 보내고 0.6초 뒤 scale 1.2, mouseleave 를 보내고 0.6초 뒤 scale 1
       //            → [1.2, 1]  (결과는 약 1.2초 뒤에 표시됩니다)
       // 여기에 작성
+      const hvr = document.querySelector("#hoverBox");
+      hvr.addEventListener("mouseenter", () => {
+        gsap.to("#hoverBox", {
+          scale: 1.2,
+          duration: 0.3,
+        });
+      });
+      hvr.addEventListener("mouseleave", () => {
+        gsap.to("#hoverBox", {
+          scale: 1,
+          duration: 0.3,
+        });
+      });
 
       const hover = document.getElementById("hoverBox"); // (수정하지 마세요)
       setTimeout(() => {

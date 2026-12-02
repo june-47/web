@@ -696,7 +696,7 @@ nav {
   right: 34px;
   color: rgba(242, 208, 70, 0.58);
   font-family: var(--en-lang2);
-  font-size: clamp(4rem,9vw,8rem);
+  font-size: clamp(4rem, 9vw, 8rem);
   line-height: 1;
 }
 
@@ -704,19 +704,32 @@ nav {
   position: relative;
   max-width: 11ch;
   margin-bottom: 18px;
-  font-size: clamp(2rem,4vw,4rem);
+  font-size: clamp(2rem, 4vw, 4rem);
   line-height: 1;
 }
 
 .info_section .projects_all p {
   position: relative;
   max-width: 560px;
-  color: rgba(233,238,245,0.76);
+  color: rgba(233, 238, 245, 0.76);
   font-size: 1.04rem;
 }
 
 /* pin_scene */
 .pin_scene {
   height: 100vh;
-  background: #ddd;
+  background:
+    radial-gradient(
+      circle at 0% 0%,
+      color-mix(in oklch, #44247a 72%, white) 0 18%,
+      transparent 42%
+    ),
+    radial-gradient(circle at 100% 12%, #0b6575 0 16%, transparent 42%),
+    linear-gradient(
+      145deg,
+      color-mix(in oklch, #44247a 8%, white),
+      color-mix(in oklch, #0b6575 18%, black)
+    );
+  z-index: 2;
+  overflow: hidden;
 }
