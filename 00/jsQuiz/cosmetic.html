@@ -559,7 +559,9 @@
       // ▶ 기대 결과: [["flip-left", "flip-right", "flip-left", "flip-right"], [50, 100, 150, 200]]
       let aosNames, aosDelays;
       // 여기에 작성
-      
+      const lis = document.querySelectorAll(".products li");
+      aosNames = [...lis].map(li => li.dataset.aos);
+      aosDelays = [...lis].map(li => Number(li.dataset.aosDelay));
       
 
       check(
@@ -588,7 +590,9 @@
       // ▶ 기대 결과: ["0px", "40px", "0px", "40px"]
       css(`
         /* 여기에 작성 */
-
+        .products li:nth-child(2n) {
+        margin-top: 40px;
+        }
       `);
 
       const productLis = document.querySelectorAll(".products li"); // (수정하지 마세요)
@@ -617,9 +621,16 @@
       //   → [["product01.jpg", "product02.jpg", "product03.jpg", "product04.jpg"], ["cover", "cover", "cover", "cover"]]
       css(`
         /* 여기에 작성 */
+        .products li {
+        background: url(${IMG}product01.jpg) center/cover;
+        }
+        .products li:nth-child(2) { background-image: url(${IMG}product02.jpg);}
 
+        .products li:nth-child(3) {background-image: url(${IMG}product03.jpg);}
+
+        .products li:nth-child(4) {background-image: url(${IMG}product04.jpg);}
       `);
-
+        
       const fileName = (bg) => (bg.match(/([^/"]+)"?\)$/) || [])[1] || bg; // (수정하지 마세요)
       check(
         8,
@@ -659,6 +670,10 @@
       //   (matrix 의 마지막 두 숫자 = 왼쪽으로 -1px, 위로 -8px 이동. 즉 자기 크기의 절반)
       css(`
         /* 여기에 작성 */
+        a.more .plus::before, a.more .plus::after {
+        position: absolute;
+        left: 50%; top: 50%;
+        transform: translate(-50%, -50%);}
 
       `);
 
@@ -703,6 +718,8 @@
         "sns5.jpg",
       ]; // (수정하지 마세요)
       // 여기에 작성
+      const ig = snsFiles.map((file, i) => `<li><a href="#""><img src="${IMG + file}" alt="instagram ${i + 1}"/></a></li>`);
+      document.querySelector(".sns").innerHTML = ig.join("");
 
       const snsImgs = document.querySelectorAll(".sns li a img"); // (수정하지 마세요)
       check(

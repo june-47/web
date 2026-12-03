@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <title>JS Quiz - GSAP etc (정답)</title>
+    <link rel="stylesheet" href="../quiz.css" />
+    <style>
+      /* ───── 퀴즈 화면용 스타일 (수정하지 마세요) ───── */
+      :root {
+        --ink: #e9eef5;
+        --muted: #9fb1c6;
+        --bg: #0f1115;
+        --card: #191c25;
+        --accent: #f2d046;
+        --header: rgba(108, 80, 27, 0.35);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 380px;
+        gap: 16px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+      #result {
+        position: sticky;
+        top: 16px;
+        max-height: calc(100vh - 32px);
+        overflow: auto;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        padding: 8px 12px;
+        font-size: 13px;
+        background: #fafafa;
+      }
+      #result::before {
+        content: "채점 결과";
+        display: block;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      #stage {
+        border: 1px dashed #888;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--ink);
+        border-radius: 8px;
+      }
+      #stage * {
+        box-sizing: border-box;
+      }
+      #stage h3.label {
+        margin: 24px 0 6px;
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--muted);
+      }
+      #stage h3.label:first-child {
+        margin-top: 0;
+      }
+
+      /* ───── 05gsap_etc 를 줄여 놓은 스타일 (수정하지 마세요) ───── */
+      .site_header {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 10px 14px;
+        background: var(--header);
+        border-radius: 10px;
+        transition: 0.3s;
+      }
+      .brand_logo {
+        margin: 0;
+        font-size: 18px;
+      }
+      .primary_nav,
+      .mobile_nav {
+        display: flex;
+        gap: 6px;
+      }
+      .primary_nav {
+        margin-left: auto;
+      }
+      .primary_nav a,
+      .mobile_nav a {
+        padding: 4px 10px;
+        border-radius: 999px;
+        color: var(--ink);
+        font-size: 13px;
+        text-decoration: none;
+      }
+      .primary_nav a.is_active,
+      .mobile_nav a.is_active {
+        background: var(--accent);
+        color: #000;
+      }
+      #menu_toggle {
+        width: 34px;
+        height: 34px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--ink);
+        font-size: 18px;
+        cursor: pointer;
+      }
+      .mobile_panel {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        padding: 10px;
+        background: var(--card);
+        border-radius: 0 0 10px 10px;
+      }
+
+      .marquee_row {
+        display: flex;
+        gap: 32px;
+        font-size: 34px;
+        font-weight: 900;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+
+      .hero_section {
+        padding: 16px;
+        text-align: center;
+        border-radius: 10px;
+        background: #171a22;
+      }
+      .hero_title {
+        margin: 0 0 8px;
+        font-size: 30px;
+      }
+      .hero_sub {
+        margin: 0 0 8px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .hero_title,
+      .hero_sub,
+      .hero_cta {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      .magnet_zone {
+        display: inline-block;
+        padding: 24px 40px;
+        border: 1px dashed #555;
+        border-radius: 999px;
+      }
+      .cta_btn {
+        display: inline-block;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #000;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .feature_list {
+        display: flex;
+        gap: 12px;
+      }
+      .feature_card {
+        flex: 1;
+        height: 170px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #472a10, #2a2418);
+        cursor: pointer;
+      }
+      .tit_layer {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: 100%;
+        height: 100%;
+        padding: 14px;
+      }
+      .tit_layer > * {
+        margin: 0;
+        transform: translateZ(30px);
+      }
+      .project_kicker {
+        font-size: 11px;
+        color: var(--accent);
+      }
+      .feature_card h3 {
+        font-size: 18px;
+      }
+      .motion_phrase {
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .motion_word {
+        display: inline-block;
+      }
+
+      .info_section {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .sticky_box {
+        width: 180px;
+        height: 120px;
+        flex: none;
+        border-radius: 16px;
+        background-color: #333;
+        background-size: cover;
+        background-position: center;
+      }
+      .projects_all {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .projects_all .card {
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--card);
+        font-size: 13px;
+      }
+
+      .pin_scene {
+        position: relative;
+        height: 280px;
+        overflow: hidden;
+        border-radius: 12px;
+      }
+      .pin_bg {
+        position: absolute;
+        inset: 0;
+        background: url(../../../clonecoding/05gsap_etc/asset/case_gallery.png)
+          center/cover #222;
+      }
+      .float_wrap {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        padding-top: 70px;
+      }
+      .photo {
+        width: 120px;
+        height: 150px;
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+        padding: 8px;
+        border-radius: 12px;
+        background: center/cover #555;
+        color: #fff;
+        font-size: 12px;
+      }
+      .photo.p1 {
+        background-image: url(../../../clonecoding/05gsap_etc/asset/p1.png);
+      }
+      .photo.p2 {
+        background-image: url(../../../clonecoding/05gsap_etc/asset/p2.png);
+      }
+      .photo.p3 {
+        background-image: url(../../../clonecoding/05gsap_etc/asset/p3.png);
+      }
+      .photo.glitch {
+        outline: 3px solid #4cc9f0;
+      }
+    </style>
+    <!-- GSAP + ScrollTrigger (CDN). 인터넷이 연결되어 있어야 합니다. -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  </head>
+  <body>
+    <h1>GSAP etc 퀴즈 (05gsap_etc)</h1>
+    <p>
+      <b>05gsap_etc</b> 클론코딩(포트폴리오 페이지) 내용을 다루는 퀴즈입니다. 총
+      14문제이고 JS 와 CSS 문제가 섞여 있습니다. 진행 방식은 Cosmetic 퀴즈와
+      같습니다. (문제마다 <b>"▶ 대상 HTML"</b>, <b>"▶ 이미 적용된 CSS"</b> 를 적어
+      두었고, CSS 문제는 <code>css(`...`)</code> 의 백틱 안에 씁니다.)<br />
+      <b>새로운 점</b>: 원본 <code>main.js</code> 에는 실제로 동작을 망가뜨리는
+      <b>버그</b>가 몇 개 숨어 있습니다. 문제 7, 12, 14 에서 그 버그를 고친
+      버전을 직접 써 봅니다.<br />
+      GSAP 애니메이션은 시간이 걸리기 때문에, 채점 코드가
+      <code>tween.progress(1)</code> 로 <b>끝 지점으로 순간이동</b> 시킨 뒤 값을
+      확인합니다. 그래서 "변수에 저장하라"는 문제는 꼭 그 변수에 담으세요.<br />
+      규칙: ① <code>check(...)</code> 와 "(수정하지 마세요)" 코드는 건드리지
+      않습니다. ② 위에서부터 <b>순서대로</b> 푸세요. (문제 9 에서 쪼갠 단어를 문제
+      10 에서 씁니다.) ③ 문법 오류가 나면 그 아래 문제는 채점이 안 되니 F12
+      콘솔을 확인하세요.
+    </p>
+
+    <div class="layout">
+      <section id="stage">
+        <h3 class="label">header (문제 2~6) — 오른쪽 ≡ 버튼이 #menu_toggle</h3>
+        <header class="site_header" id="site_header">
+          <h1 class="brand_logo">FlowYulLab</h1>
+          <nav class="primary_nav">
+            <a href="#hero">Home</a>
+            <a href="#projects">Projects</a>
+            <a href="#info">Info</a>
+            <a href="#contact">contact</a>
+          </nav>
+          <button type="button" id="menu_toggle">≡</button>
+          <div class="mobile_panel" id="mobile_panel">
+            <nav class="mobile_nav">
+              <a href="#hero">Home</a>
+              <a href="#projects">Projects</a>
+              <a href="#info">Info</a>
+              <a href="#contact">contact</a>
+            </nav>
+          </div>
+        </header>
+
+        <h3 class="label">.marquee_row (문제 1)</h3>
+        <div class="marquee_row">
+          <div class="marquee_item title_gra">VIBE MAKING</div>
+          <div class="marquee_item title_gra">GSAP MOTION</div>
+          <div class="marquee_item title_gra">DESIGN SYSTEM</div>
+        </div>
+
+        <h3 class="label">.hero_section (문제 7, 8)</h3>
+        <div class="hero_section">
+          <h2 class="hero_title">Product Designer &amp; Vibe Maker</h2>
+          <p class="hero_sub">I shape responsive interfaces and motion systems.</p>
+          <span class="magnet_zone"
+            ><a href="#" class="hero_cta cta_btn">Explore Work →</a></span
+          >
+        </div>
+
+        <h3 class="label">.feature_list (문제 9~12)</h3>
+        <div class="feature_list">
+          <article class="feature_card tit_card">
+            <div class="tit_layer">
+              <span class="project_kicker">Concept 01 · Individual</span>
+              <h3>Responsive Renewal</h3>
+              <p class="motion_phrase">Designing clearer screens, smoother motion, and a stronger personal web vibe.</p>
+            </div>
+          </article>
+          <article class="feature_card tit_card">
+            <div class="tit_layer">
+              <span class="project_kicker">Concept 02 · Team</span>
+              <h3>Responsive Renewal</h3>
+              <p class="motion_phrase">Designing clearer screens, smoother motion, and a stronger personal web vibe.</p>
+            </div>
+          </article>
+        </div>
+
+        <h3 class="label">.info_section (문제 13)</h3>
+        <div class="info_section">
+          <div class="sticky_box"></div>
+          <div class="projects_all">
+            <div class="card"><b>01</b> Find the Mood</div>
+            <div class="card"><b>02</b> Build the Flow</div>
+            <div class="card"><b>03</b> Add Motion Detail</div>
+          </div>
+        </div>
+
+        <h3 class="label">.pin_scene (문제 14)</h3>
+        <section class="pin_scene">
+          <div class="pin_bg" id="pin_bg"></div>
+          <div class="float_wrap">
+            <div class="photo p1"><span class="photo_label">Visual Direction</span></div>
+            <div class="photo p2"><span class="photo_label">Color Mood</span></div>
+            <div class="photo p3"><span class="photo_label">Interface Detail</span></div>
+          </div>
+        </section>
+        <div style="height: 60vh"></div>
+      </section>
+
+      <div id="result"></div>
+    </div>
+
+    <script src="../quiz.js"></script>
+    <script>
+      // ── 채점 도우미 (수정하지 마세요) ──
+      gsap.registerPlugin(ScrollTrigger);
+      // css(`CSS 코드`) : 백틱 안의 CSS 를 <style> 로 만들어 페이지에 적용합니다.
+      const css = (text) => {
+        const style = document.createElement("style");
+        style.textContent = text;
+        document.head.appendChild(style);
+      };
+      // ASSET : 05gsap_etc 의 asset 폴더 경로. `${ASSET}info1.png` 처럼 씁니다.
+      const ASSET = "../../../clonecoding/05gsap_etc/asset/";
+      const cs = (el, pseudo) => getComputedStyle(el, pseudo);
+      const g = (el, prop) => gsap.getProperty(el, prop);
+      const r = (n) => Math.round(n * 100) / 100;
+      const fakeClick = (el) =>
+        el.dispatchEvent(
+          new MouseEvent("click", { bubbles: true, cancelable: true }),
+        );
+      const mouse = (el, type, clientX = 0, clientY = 0) =>
+        el.dispatchEvent(
+          new MouseEvent(type, { bubbles: true, clientX, clientY }),
+        );
+      const fileName = (bg) => (bg.match(/([^/"]+)"?\)$/) || [])[1] || bg;
+
+      // ─────────────────────────────────────────────────────────
+      // [문제 1] [CSS] 글자에 그라데이션 입히기 (.title_gra)
+      //
+      // ▶ 대상 HTML
+      //   <div class="marquee_row">
+      //     <div class="marquee_item title_gra">VIBE MAKING</div>
+      //     ...
+      //   </div>
+      // ▶ 만들 것: .title_gra 글자 색을 "왼쪽 #1a1809 → 오른쪽 #fdb85f" 그라데이션으로
+      // ▶ 힌트 (3단계)
+      //   ① 배경에 그라데이션 깔기 : background-image: linear-gradient(to right, 색1, 색2);
+      //   ② 배경을 "글자 모양"으로 자르기 : -webkit-background-clip: text;  background-clip: text;
+      //   ③ 글자색을 투명하게 해서 뒤의 배경이 보이게 : -webkit-text-fill-color: transparent;
+      //   - ①만 하면 박스 전체가 색칠되고, ③을 빼면 글자색에 가려서 그라데이션이 안 보입니다.
+      // ▶ 기대 결과: [그라데이션인지, 글자 모양으로 잘렸는지, 글자 채우기 색] → [true, true, "rgba(0, 0, 0, 0)"]
+      css(`
+        /* 여기에 작성 */
+        .title_gra {
+          background-image: linear-gradient(to right, #1a1809, #fdb85f);
+          -webkit-background-clip: text;
+          background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+      `);
+
+      const gra = document.querySelector(".title_gra"); // (수정하지 마세요)
+      check(
+        1,
+        [
+          cs(gra).backgroundImage.startsWith("linear-gradient"),
+          cs(gra).backgroundClip === "text" ||
+            cs(gra).webkitBackgroundClip === "text",
+          cs(gra).webkitTextFillColor,
+        ],
+        [true, true, "rgba(0, 0, 0, 0)"],
+      );
+
+      // ─────────────────────────────────────────────────────────
+      // [문제 2] [CSS] is_open 이 붙으면 모바일 메뉴 보이기
+      //
+      // ▶ 대상 HTML
+      //   <div class="mobile_panel" id="mobile_panel">
+      //     <nav class="mobile_nav"> <a>Home</a> ... </nav>
+      //   </div>
+      // ▶ 이미 적용된 CSS
+      //   .mobile_panel { display: none; position: absolute; top: 100%; ... }
+      // ▶ 만들 것: .mobile_panel 에 is_open 클래스가 "같이" 붙어 있으면 display: block
+      // ▶ 힌트
+      //   - 한 요소에 클래스 두 개 → 띄어쓰기 없이 붙여서 .mobile_panel.is_open
+      //   - .mobile_panel .is_open (띄어쓰기 있음) 은 "안쪽에 있는 .is_open" 이라 틀립니다.
+      // ▶ 기대 결과: [is_open 없을 때, 있을 때] → ["none", "block"]
+      css(`
+        /* 여기에 작성 */
+        .mobile_panel.is_open { display: block; }
+      `);
+
+      const $panel = document.getElementById("mobile_panel"); // (수정하지 마세요)
+      const d2a = cs($panel).display;
+      $panel.classList.add("is_open");
+      const d2b = cs($panel).display;
+      $panel.classList.remove("is_open");
+      check(2, [d2a, d2b], ["none", "block"]);
+
+      // ─────────────────────────────────────────────────────────
+      // [문제 3] [JS] 메뉴 버튼 : toggle 의 "반환값" 쓰기 + aria-expanded
+      //
+      // ▶ 대상 HTML
+      //   <button type="button" id="menu_toggle">≡</button>
+      //   <div class="mobile_panel" id="mobile_panel"> ... </div>
+      // ▶ 만들 것: menuToggle 을 클릭할 때마다
+      //   ① mobilePanel 에 is_open 을 붙였다 뗐다
+      //   ② menuToggle 의 aria-expanded 속성을 열렸으면 "true", 닫혔으면 "false" 로
+      // ▶ 힌트
+      //   - classList.toggle("이름") 은 "붙인 결과"를 true / false 로 돌려줍니다.
+      //       const isOpen = mobilePanel.classList.toggle("is_open");
+      //   - 속성 쓰기: 요소.setAttribute("aria-expanded", 값)
+      //   - 속성 값은 문자열이라 String(isOpen) 으로 바꿔서 넣으세요.
+      //   - aria-expanded 는 화면에는 안 보이지만, 화면낭독기에게 "메뉴가 열렸다"고 알려 주는 속성입니다.
+      // ▶ 기대 결과: 한 번 클릭 [true, "true"], 두 번 클릭 [false, "false"]
+      const menuToggle = document.getElementById("menu_toggle"); // (수정하지 마세요)
+      const mobilePanel = document.querySelector(".mobile_panel"); // (수정하지 마세요)
+      // 여기에 작성
+      menuToggle.addEventListener("click", () => {
+        const isOpen = mobilePanel.classList.toggle("is_open");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      const panelState = () => [
+        mobilePanel.classList.contains("is_open"),
+        menuToggle.getAttribute("aria-expanded"),
+      ]; // (수정하지 마세요)
+      fakeClick(menuToggle);
+      const s3a = panelState();
+      fakeClick(menuToggle);
+      check(
+        3,
+        [s3a, panelState()],
+        [
+          [true, "true"],
+          [false, "false"],
+        ],
+      );
+
+      // ─────────────────────────────────────────────────────────
+      // [문제 4] [JS] 메뉴 닫기 함수 + 링크 클릭하면 닫기
+      //
+      // ▶ 대상 HTML
+      //   <nav class="primary_nav"> <a href="#hero">Home</a> ... </nav>
+      //   <nav class="mobile_nav">  <a href="#hero">Home</a> ... </nav>
+      // ▶ 만들 것
+      //   (a) 함수 closeMobileMenu() 완성 : is_open 제거 + aria-expanded 를 "false" 로
+      //   (b) navLinks 하나하나에 click 이벤트 → 기본 동작 막고, closeMobileMenu() 호출
+      // ▶ 힌트
+      //   - 닫기는 toggle 이 아니라 remove. (이미 닫혀 있을 때 불러도 열리면 안 됨)
+      //   - navLinks.forEach((link) => link.addEventListener("click", (e) => { ... }))
+      //   - e.preventDefault() : 퀴즈 페이지 주소에 #info 가 붙지 않게 막기
+      //   - 원본에는 (b) 가 빠져 있어서, 모바일에서 메뉴를 눌러도 패널이 안 닫힙니다!
+      // ▶ 기대 결과: 닫힌 상태에서 closeMobileMenu() → [false, "false"],
+      //              열린 상태에서 Info 링크 클릭 → [기본동작 실행됨 false, [false, "false"]]
+      const navLinks = document.querySelectorAll(".mobile_nav a, .primary_nav a"); // (수정하지 마세요)
+      function closeMobileMenu() {
+        // 여기에 작성
+        mobilePanel.classList.remove("is_open");
+        menuToggle.setAttribute("aria-expanded", "false");
+      }
+      // 여기에 작성 (b)
+      navLinks.forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          closeMobileMenu();
+        });
+      });
+
+      closeMobileMenu(); // (수정하지 마세요)
+      const s4a = panelState();
+      mobilePanel.classList.add("is_open");
+      menuToggle.setAttribute("aria-expanded", "true");
+      const r4 = fakeClick(document.querySelectorAll(".mobile_nav a")[2]);
+      check(4, [s4a, r4, panelState()], [[false, "false"], false, [false, "false"]]);
+
+      // ─────────────────────────────────────────────────────────
+      // [문제 5] [JS] 현재 섹션 메뉴에 is_active 켜기 : toggle 의 두 번째 인자
+      //
+      // ▶ 대상 HTML: 문제 4 의 navLinks (primary_nav 4개 + mobile_nav 4개 = 8개)
+      // ▶ 이미 적용된 CSS
+      //   .primary_nav a.is_active, .mobile_nav a.is_active { background: var(--accent); color: #000; }
+      // ▶ 만들 것: 함수 setActiveByHref(href) 완성
+      //   - href 가 같은 링크에만 is_active 를 켜고, 나머지는 끄기
+      // ▶ 힌트
+      //   - classList.toggle("is_active", 조건) : 조건이 true 면 무조건 추가, false 면 무조건 제거
+      //   - 함정: link.href 는 "file:///.../gsap_etc.html#info" 처럼 전체 주소가 나옵니다.
+      //           HTML 에 적힌 그대로("#info")를 읽으려면 link.getAttribute("href")
+      // ▶ 기대 결과: setActiveByHref("#info") → ["#info", "#info"],
+      //              setActiveByHref("#contact") → ["#contact", "#contact"]  (켜진 링크들의 href)
+      function setActiveByHref(href) {
+        // 여기에 작성
+        navLinks.forEach((link) => {
+          const isSameLink = link.getAttribute("href") === href;
+          link.classList.toggle("is_active", isSameLink);
+        });
+      }
+
+      const activeHrefs = () =>
+        [...navLinks]
+          .filter((a) => a.classList.contains("is_active"))
+          .map((a) => a.getAttribute("href")); // (수정하지 마세요)
+      setActiveByHref("#info");
+      const s5a = activeHrefs();
+      setActiveByHref("#contact");
+      check(
+        5,
+        [s5a, activeHrefs()],
+        [
+          ["#info", "#info"],
+          ["#contact", "#contact"],
+        ],
+      );
+
+      // ─────────────────────────────────────────────────────────
+      // [문제 6] [JS] 스크롤 "방향"으로 헤더 숨기기 / 보이기
+      //
+      // ▶ 대상 HTML: <header class="site_header" id="site_header"> ... </header>
+      // ▶ 원본에서는 lenis.on("scroll", ({ scroll }) => { ... }) 안에 있던 코드입니다.
+      //   여기서는 스크롤 위치 y 를 받는 함수 onScrollY(y) 로 따로 떼어 냈습니다.
+      // ▶ 만들 것: onScrollY(y) 완성
+      //   - y 가 직전 위치(lastY)보다 4px 넘게 커졌고(= 아래로 내림) "그리고" y 가 120 초과
+      //       → siteHeader.style.transform = "translateY(-100%)"   (숨기기)
+      //   - 그게 아니고, y 가 lastY 보다 4px 넘게 작아졌으면(= 위로 올림)
+      //       → siteHeader.style.transform = "translateY(0)"       (보이기)
+      //   - 마지막에 lastY = y 로 저장 (다음 비교를 위해)
+      // ▶ 힌트
+      //   - if (y > lastY + 4 && y > 120) { ... } else if (y < lastY - 4) { ... }
+      //   - 4px 여유를 두는 이유: 손떨림처럼 아주 조금 움직일 때 헤더가 깜빡이지 않게
+      //   - lastY = y 를 빼먹으면 lastY 가 계속 0 이라 "위로 올림"을 절대 알아채지 못합니다.
+      // ▶ 기대 결과: y 를 60 → 200 → 202 → 100 → 103 순서로 넣었을 때 "숨겨졌는지"
+      //   → [false, true, true, false, false]
+      const siteHeader = document.getElementById("site_header"); // (수정하지 마세요)
+      let lastY = 0; // (수정하지 마세요)
+      function onScrollY(y) {
+        // 여기에 작성
+        if (y > lastY + 4 && y > 120) {
+          siteHeader.style.transform = "translateY(-100%)";
+        } else if (y < lastY - 4) {
+          siteHeader.style.transform = "translateY(0)";
+        }
+        lastY = y;
+      }
+
+      const s6 = [60, 200, 202, 100, 103].map((y) => {
+        onScrollY(y);
+        return siteHeader.style.transform.includes("-100");
+      }); // (수정하지 마세요)
+      siteHeader.style.transform = "";
+      lastY = 0;
+      check(6, s6, [false, true, true, false, false]);
+
+      // ─────────────────────────────────────────────────────────
+      // [문제 7] [JS] 🐞 버그 수정 : hero 등장 타임라인 (defaults + "<" 위치)
+      //
+      // ▶ 대상 HTML
+      //   <h2 class="hero_title">...</h2>
+      //   <p class="hero_sub">...</p>
+      //   <a class="hero_cta cta_btn">Explore Work →</a>
+      // ▶ 이미 적용된 CSS
+      //   .hero_title, .hero_sub, .hero_cta { opacity: 0; transform: translateY(20px); }
+      // ▶ 원본 main.js 코드 (버그 있음!)
+      //   gsap
+      //     .timeline({ default: { duration: 0.8, ease: "power2.out" } })
+      //     .to(".hero_title", { y: 0, opacity: 1 })
+      //     .to(".hero_sub", { y: 0, opacity: 1 }, "<0.12")
+      //     .to(".hero_cta", { y: 0, opacity: 1 }, "<0.12");
+      //   → 실행해 보면 모든 tween 이 0.8초가 아니라 GSAP 기본값 0.5초로 움직입니다. 왜일까요?
+      // ▶ 만들 것: 버그를 고친 타임라인을 변수 heroTl 에 저장
+      // ▶ 힌트
+      //   - 타임라인 공통 옵션 이름은 defaults (s 가 붙음!). 오타는 에러 없이 그냥 무시됩니다.
+      //   - "<0.12" : "바로 앞 애니메이션이 시작한 시점"에서 0.12초 뒤에 시작
+      //       → hero_title 0초, hero_sub 0.12초, hero_cta 0.24초 시작
+      //   - (참고) "<" 없이 "+=0.12" 였다면 "앞 애니메이션이 끝난 뒤" 0.12초입니다.
+      // ▶ 기대 결과: [각 duration, 각 시작 시간, 끝났을 때 [opacity, y]]
+      //   → [[0.8, 0.8, 0.8], [0, 0.12, 0.24], [[1, 0], [1, 0], [1, 0]]]
+      let heroTl;
+      // 여기에 작성
+      heroTl = gsap
+        .timeline({ defaults: { duration: 0.8, ease: "power2.out" } })
+        .to(".hero_title", { y: 0, opacity: 1 })
+        .to(".hero_sub", { y: 0, opacity: 1 }, "<0.12")
+        .to(".hero_cta", { y: 0, opacity: 1 }, "<0.12");
+
+      if (heroTl) {
+        const kids = heroTl.getChildren(); // (수정하지 마세요)
+        heroTl.progress(1);
+        check(
+          7,
+          [
+            kids.map((t) => r(t.duration())),
+            kids.map((t) => r(t.startTime())),
+            [".hero_title", ".hero_sub", ".hero_cta"].map((s) => [
+              r(g(s, "opacity")),
+              r(g(s, "y")),
+            ]),
+          ],
+          [
+            [0.8, 0.8, 0.8],
+            [0, 0.12, 0.24],
+            [
+              [1, 0],
+              [1, 0],
+              [1, 0],
+            ],
+          ],
+        );
+      } else check(7, "heroTl 에 타임라인을 저장하세요", "timeline");
+
+      // ─────────────────────────────────────────────────────────
+      // [문제 8] [JS] 자석 버튼 (magnet) : 마우스 쪽으로 10% 끌려오기
+      //
+      // ▶ 대상 HTML
+      //   <span class="magnet_zone"><a href="#" class="hero_cta cta_btn">Explore Work →</a></span>
+      //   (점선 테두리 영역이 .magnet_zone)
+      // ▶ 만들 것: .magnet_zone 들을 forEach 로 돌면서
+      //   ① mousemove : zone "중앙"에서 마우스까지 거리 x, y 를 구해서
+      //                 btn.style.transform = `translate(${x * 0.1}px, ${y * 0.1}px)`
+      //   ② mouseleave : btn.style.transform = "translate(0px, 0px)"
+      // ▶ 힌트
+      //   - const btn = zone.querySelector(".cta_btn");
+      //   - const rect = zone.getBoundingClientRect();   → rect.left, rect.top, rect.width, rect.height
+      //   - zone 중앙의 x 좌표 = rect.left + rect.width / 2
+      //   - 마우스 좌표 = e.clientX, e.clientY (화면 기준 좌표라 rect 와 기준이 같음)
+      //   - x = e.clientX - (rect.left + rect.width / 2)
+      // ▶ 기대 결과: 중앙에서 오른쪽 100px, 위쪽 50px 에 마우스 → 버튼 이동 [10, -5],
+      //              마우스가 나가면 → [0, 0]
+      // 여기에 작성
+      document.querySelectorAll(".magnet_zone").forEach((zone) => {
+        const btn = zone.querySelector(".cta_btn");
+        if (!btn) return;
+        zone.addEventListener("mousemove", (e) => {
+          const rect = zone.getBoundingClientRect();
+          const x = e.clientX - (rect.left + rect.width / 2);
+          const y = e.clientY - (rect.top + rect.height / 2);
+          btn.style.transform = `translate(${x * 0.1}px, ${y * 0.1}px)`;
+        });
+        zone.addEventListener("mouseleave", () => {
+          btn.style.transform = "translate(0px, 0px)";
+        });
+      });
+
+      const $zone = document.querySelector(".magnet_zone"); // (수정하지 마세요)
+      const $cta = $zone.querySelector(".cta_btn");
+      const moved = () =>
+        ($cta.style.transform.match(/-?\d+(\.\d+)?/g) || []).map((n) =>
+          Math.round(Number(n)),
+        );
+      const zr = $zone.getBoundingClientRect();
+      mouse(
+        $zone,
+        "mousemove",
+        zr.left + zr.width / 2 + 100,
+        zr.top + zr.height / 2 - 50,
+      );
+      const s8a = moved();
+      mouse($zone, "mouseleave");
+      check(8, [s8a, moved()], [[10, -5], [0, 0]]);
+
+      // ─────────────────────────────────────────────────────────
+      // [문제 9] [JS] 문장을 단어 span 으로 쪼개기 : split + map + join
+      //
+      // ▶ 대상 HTML (카드 2개에 같은 문장)
+      //   <p class="motion_phrase">Designing clearer screens, smoother motion, and a stronger personal web vibe.</p>
+      // ▶ 만들 것
+      //   (a) 함수 splitWords(selector, wordClass) 완성
+      //       selector 에 맞는 요소들의 글자를 단어마다
+      //       <span class="wordClass값">단어</span> 로 감싸고, 단어 사이는 띄어쓰기 한 칸
+      //   (b) splitWords(".feature_card .motion_phrase", "motion_word") 실행
+      // ▶ 힌트
+      //   - 글자 가져오기 → 앞뒤 공백 제거 → 공백 기준 자르기
+      //       const words = textEl.textContent.trim().split(/\s+/);
+      //       (/\s+/ = 띄어쓰기·줄바꿈이 여러 개 있어도 한 덩어리로 보고 자름)
+      //   - words.map((word) => `<span class="${wordClass}">${word}</span>`).join(" ")
+      //       join("") 으로 하면 단어가 다 붙어 버립니다!
+      //   - 왜 쪼개나? → 문제 10 에서 단어 하나하나에 시간차 애니메이션을 주려고.
+      // ▶ 기대 결과: [첫 문장의 span 개수, 첫 단어, 마지막 단어, 글자가 원래 문장과 같은지, 전체 span 개수]
+      //   → [11, "Designing", "vibe.", true, 22]
+      function splitWords(selector, wordClass) {
+        // 여기에 작성
+        document.querySelectorAll(selector).forEach((textEl) => {
+          const words = textEl.textContent.trim().split(/\s+/);
+          textEl.innerHTML = words
+            .map((word) => `<span class="${wordClass}">${word}</span>`)
+            .join(" ");
+        });
+      }
+      // 여기에 작성 (b)
+      splitWords(".feature_card .motion_phrase", "motion_word");
+
+      const phrase = document.querySelector(".motion_phrase"); // (수정하지 마세요)
+      const pw = phrase.querySelectorAll("span.motion_word");
+      check(
+        9,
+        [
+          pw.length,
+          pw[0]?.textContent,
+          pw[pw.length - 1]?.textContent,
+          phrase.textContent ===
+            "Designing clearer screens, smoother motion, and a stronger personal web vibe.",
+          document.querySelectorAll(".motion_word").length,
+        ],
+        [11, "Designing", "vibe.", true, 22],
+      );
+
+      // ─────────────────────────────────────────────────────────
+      // [문제 10] [JS] 단어가 하나씩 올라오기 : gsap.from + stagger
+      //
+      // ▶ 대상 HTML (문제 9 에서 만든 것)
+      //   <p class="motion_phrase"><span class="motion_word">Designing</span> <span ...>clearer</span> ...</p>
+      // ▶ 이미 적용된 CSS
+      //   .motion_word { display: inline-block; }   ← 인라인(span)은 transform 이 안 먹어서 필요!
+      // ▶ 만들 것: 모든 .motion_word 를
+      //   "아래 18px, 투명" 상태에서 → 원래 자리로 0.7초 동안, 단어마다 0.035초 간격으로
+      //   ease 는 "power2.out". 만든 tween 을 wordTween 에 저장
+      // ▶ 힌트
+      //   - gsap.from(대상, { 시작값 }) : 시작값 → 원래 CSS 상태로 움직입니다.
+      //   - 시작값: y: 18, opacity: 0
+      //   - stagger: 0.035  → 22개 단어가 0.035초씩 늦게 출발
+      //   - (원본에는 scrollTrigger 옵션도 있지만, 여기서는 빼고 씁니다.)
+      // ▶ 기대 결과: [시작 때 첫 단어, 시작 때 마지막 단어, 끝 때 첫 단어, 끝 때 마지막 단어, [stagger, duration]]
+      //   각 단어는 [opacity, y] → [[0, 18], [0, 18], [1, 0], [1, 0], [0.035, 0.7]]
+      let wordTween;
+      // 여기에 작성
+      wordTween = gsap.from(".feature_card .motion_word", {
+        y: 18,
+        opacity: 0,
+        ease: "power2.out",
+        stagger: 0.035,
+        duration: 0.7,
+      });
+
+      const allWords = document.querySelectorAll(".motion_word"); // (수정하지 마세요)
+      if (wordTween && allWords.length) {
+        const ws = (el) => [r(g(el, "opacity")), r(g(el, "y"))];
+        const first = allWords[0];
+        const last = allWords[allWords.length - 1];
+        wordTween.progress(0);
+        const s10a = [ws(first), ws(last)];
+        wordTween.progress(1);
+        check(
+          10,
+          [...s10a, ws(first), ws(last), [wordTween.vars.stagger, wordTween.vars.duration]],
+          [[0, 18], [0, 18], [1, 0], [1, 0], [0.035, 0.7]],
+        );
+      } else check(10, "문제 9 를 풀고 wordTween 에 저장하세요", "tween");
+
+      // ─────────────────────────────────────────────────────────
+      // [문제 11] [CSS] 3D 기울이기 준비 : perspective + preserve-3d
+      //
+      // ▶ 대상 HTML
+      //   <article class="feature_card tit_card">
+      //     <div class="tit_layer"> <span>...</span> <h3>...</h3> <p>...</p> </div>
+      //   </article>
+      // ▶ 이미 적용된 CSS
+      //   .tit_layer > * { transform: translateZ(30px); }   ← 안쪽 글자들을 앞으로 30px 띄움
+      // ▶ 만들 것
+      //   (a) .tit_card  : 원근감 800px  (perspective)
+      //   (b) .tit_layer : 자식들의 3D 위치를 유지 (transform-style: preserve-3d)
+      //                    + transform 만 0.15초 linear 로 부드럽게 (transition)
+      // ▶ 힌트
+      //   - perspective 는 "움직일 요소의 부모"에 줍니다. 값이 작을수록 원근이 과장됩니다.
+      //   - preserve-3d 가 없으면 자식의 translateZ(30px) 가 납작하게 눌려서 입체감이 사라집니다.
+      //   - transition: transform 0.15s linear;
+      // ▶ 기대 결과: ["800px", "preserve-3d", "transform", "0.15s"]
+      css(`
+        /* 여기에 작성 */
+        .tit_card { perspective: 800px; }
+        .tit_layer {
+          transform-style: preserve-3d;
+          transition: transform 0.15s linear;
+        }
+      `);
+
+      const $card = document.querySelector(".tit_card"); // (수정하지 마세요)
+      const $layer = $card.querySelector(".tit_layer");
+      check(
+        11,
+        [
+          cs($card).perspective,
+          cs($layer).transformStyle,
+          cs($layer).transitionProperty,
+          cs($layer).transitionDuration,
+        ],
+        ["800px", "preserve-3d", "transform", "0.15s"],
+      );
+
+      // ─────────────────────────────────────────────────────────
+      // [문제 12] [JS] 🐞 버그 수정 : 마우스 따라 카드 기울이기 (tilt)
+      //
+      // ▶ 대상 HTML: 문제 11 의 .tit_card 2개 (안에 .tit_layer)
+      // ▶ 원본 main.js 코드 (버그 있음!)
+      //   card.addEventListener("mousemove", (e) => {
+      //     ... 기울이기 계산 ...
+      //     layer.style.transform = `translateZ(0) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      //
+      //     card.addEventListener("mouseleave", () => { ... 원위치 ... });   ← 여기!
+      //   });
+      //   → mouseleave 등록이 mousemove "안"에 있어서, 마우스가 1px 움직일 때마다
+      //     mouseleave 리스너가 계속 하나씩 더 쌓입니다. (수백 개!)
+      //     또 mousemove 가 한 번도 안 일어난 카드는 mouseleave 가 아예 없습니다.
+      // ▶ 만들 것: .tit_card 들을 forEach 로 돌면서
+      //   ① mousemove : 카드 안에서 마우스 위치 비율 px, py (0 ~ 1) 를 구해서
+      //        rx = (px - 0.5) * 15,  ry = (py - 0.5) * -22
+      //        layer.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`
+      //   ② mouseleave : layer.style.transform = "rotateX(0deg) rotateY(0deg)"
+      //   ※ ② 를 ① 의 "바깥"(forEach 안, mousemove 와 나란히)에 등록하세요.
+      // ▶ 힌트
+      //   - const layer = card.querySelector(".tit_layer");
+      //   - px = (e.clientX - rect.left) / rect.width    (왼쪽 끝 0, 오른쪽 끝 1)
+      //   - py = (e.clientY - rect.top) / rect.height    (위쪽 끝 0, 아래쪽 끝 1)
+      //   - px - 0.5 → 가운데가 0, 왼쪽 -0.5, 오른쪽 +0.5 가 됩니다.
+      // ▶ 기대 결과(반올림): 카드1 오른쪽 위(90%, 10%)에서 mousemove → [6, 9],
+      //   카드1 mouseleave → [0, 0], mousemove 없이 카드2 mouseleave → [0, 0]
+      // 여기에 작성
+      document.querySelectorAll(".tit_card").forEach((card) => {
+        const layer = card.querySelector(".tit_layer");
+        if (!layer) return;
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          const rx = (px - 0.5) * 15;
+          const ry = (py - 0.5) * -22;
+          layer.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+        });
+        card.addEventListener("mouseleave", () => {
+          layer.style.transform = "rotateX(0deg) rotateY(0deg)";
+        });
+      });
+
+      const tiltOf = (layer) => {
+        const s = layer.style.transform;
+        const x = s.match(/rotateX\(([^)]+)deg\)/);
+        const y = s.match(/rotateY\(([^)]+)deg\)/);
+        return x && y ? [Math.round(parseFloat(x[1])), Math.round(parseFloat(y[1]))] : s || "없음";
+      }; // (수정하지 마세요)
+      const [$c1, $c2] = document.querySelectorAll(".tit_card");
+      const [$l1, $l2] = [$c1, $c2].map((c) => c.querySelector(".tit_layer"));
+      const cr = $c1.getBoundingClientRect();
+      mouse($c1, "mousemove", cr.left + cr.width * 0.9, cr.top + cr.height * 0.1);
+      const s12a = tiltOf($l1);
+      mouse($c1, "mouseleave");
+      const s12b = tiltOf($l1);
+      $l2.style.transform = "rotateX(5deg) rotateY(5deg)";
+      mouse($c2, "mouseleave");
+      check(12, [s12a, s12b, tiltOf($l2)], [[6, 9], [0, 0], [0, 0]]);
+
+      // ─────────────────────────────────────────────────────────
+      // [문제 13] [JS] ScrollTrigger.create + onComplete 로 sticky 이미지 바꾸기
+      //
+      // ▶ 대상 HTML
+      //   <div class="sticky_box"></div>
+      //   <div class="projects_all">
+      //     <div class="card">01 Find the Mood</div>
+      //     <div class="card">02 Build the Flow</div>
+      //     <div class="card">03 Add Motion Detail</div>
+      //   </div>
+      // ▶ 사용할 에셋: info1.png ~ info3.png  (경로는 `${ASSET}info1.png`)
+      // ▶ 만들 것
+      //   (a) 함수 changeBg(imgUrl) 완성
+      //       ① stickyBox 를 0.2초 동안 opacity 0.72, scale 0.88 로 살짝 줄이고
+      //       ② 그 tween 이 "끝나면"(onComplete) 배경 이미지를 imgUrl 로 바꾼 뒤
+      //       ③ 다시 0.45초 동안 opacity 1, scale 1 로 키우기
+      //   (b) processCards 를 forEach 로 돌면서 카드마다 ScrollTrigger.create
+      //       - trigger: card,  start: "top center",  end: "bottom center"
+      //       - onEnter, onEnterBack 둘 다 → changeBg(그 카드 순서에 맞는 info 이미지)
+      // ▶ 힌트
+      //   - 배경 바꾸기: stickyBox.style.backgroundImage = `url(${imgUrl})`;
+      //   - onComplete: () => { ... }  안에서 gsap.to 를 한 번 더 부르면 "줄었다가 → 바꾸고 → 커지기" 순서가 됩니다.
+      //   - 순서 index 는 0 부터라서 이미지 번호는 index + 1
+      //   - onEnter: () => changeBg(imgUrl)   (changeBg(imgUrl) 만 쓰면 등록 순간 바로 실행돼 버립니다!)
+      //   - onEnter 는 아래로 내려가며 들어올 때, onEnterBack 은 위로 올라가며 다시 들어올 때
+      // ▶ 기대 결과: [트리거 개수, 각 start, 2번 카드 onEnter 후 이미지, 그때 scale, 3번 카드 onEnterBack 후 이미지, 끝난 뒤 [scale, opacity]]
+      //   → [3, ["top center", "top center", "top center"], "info2.png", 0.88, "info3.png", [1, 1]]
+      const stickyBox = document.querySelector(".sticky_box"); // (수정하지 마세요)
+      const processCards = gsap.utils.toArray(".info_section .projects_all .card"); // (수정하지 마세요)
+      function changeBg(imgUrl) {
+        // 여기에 작성 (a)
+        gsap.to(stickyBox, {
+          opacity: 0.72,
+          scale: 0.88,
+          duration: 0.2,
+          onComplete: () => {
+            stickyBox.style.backgroundImage = `url(${imgUrl})`;
+            gsap.to(stickyBox, { opacity: 1, scale: 1, duration: 0.45 });
+          },
+        });
+      }
+      // 여기에 작성 (b)
+      processCards.forEach((card, index) => {
+        const imgUrl = `${ASSET}info${index + 1}.png`;
+        ScrollTrigger.create({
+          trigger: card,
+          start: "top center",
+          end: "bottom center",
+          onEnter: () => changeBg(imgUrl),
+          onEnterBack: () => changeBg(imgUrl),
+        });
+      });
+
+      const finishBox = () =>
+        gsap.getTweensOf(stickyBox).forEach((t) => t.progress(1)); // (수정하지 마세요)
+      const sts = ScrollTrigger.getAll().filter(
+        (st) => st.trigger && st.trigger.closest && st.trigger.closest(".projects_all"),
+      );
+      if (sts.length && typeof sts[sts.length - 1].vars.onEnterBack === "function") {
+        finishBox();
+        finishBox();
+        sts[1].vars.onEnter();
+        finishBox();
+        const s13a = [fileName(cs(stickyBox).backgroundImage), r(g(stickyBox, "scale"))];
+        finishBox();
+        sts[2].vars.onEnterBack();
+        finishBox();
+        finishBox();
+        check(
+          13,
+          [
+            sts.length,
+            sts.map((st) => st.vars.start),
+            ...s13a,
+            fileName(cs(stickyBox).backgroundImage),
+            [r(g(stickyBox, "scale")), r(g(stickyBox, "opacity"))],
+          ],
+          [3, ["top center", "top center", "top center"], "info2.png", 0.88, "info3.png", [1, 1]],
+        );
+      } else check(13, `ScrollTrigger ${sts.length}개 (onEnter / onEnterBack 확인)`, 3);
+
+      // ─────────────────────────────────────────────────────────
+      // [문제 14] ★ 종합 [JS] 🐞 버그 수정 : 화면 고정(pin) + scrub 갤러리 타임라인
+      //
+      // ▶ 대상 HTML
+      //   <section class="pin_scene">
+      //     <div class="pin_bg" id="pin_bg"></div>
+      //     <div class="float_wrap">
+      //       <div class="photo p1">...</div> <div class="photo p2">...</div> <div class="photo p3">...</div>
+      //     </div>
+      //   </section>
+      // ▶ 원본 main.js 코드 (버그 3개! 직접 찾아보세요)
+      //   const pinTl =
+      //     gsap.timeline({
+      //       scrollTrigger: { trigger: ".pin scene", start: "top top", end: "+=1800", pin: true, scrub: true },
+      //     }) /
+      //     pinTl.to(pinBg, { filter: "blur(12px)", scale: 1.06, duration: 1, ease: "none" });
+      //
+      //   photos.forEach((photo, index) => {
+      //     pinTl.add(() => {
+      //       photo.style.zIndex = String(100 + index);
+      //       photo.classList.add("glitch");
+      //       gasp.delayedCall(0.4, () => photo.classList.remove("glitch"));
+      //     }, index * 0.22);
+      //     pinTl.fromTo(photo, { 시작값 }, { 끝값 }, index * 0.22);
+      //   });
+      // ▶ 만들 것: 버그를 고쳐서 아래를 완성 (pinTl 은 let 으로 미리 만들어 둠)
+      //   ① pinTl = scrollTrigger 가 달린 타임라인
+      //        trigger: ".pin_scene", start: "top top", end: "+=300", pin: true, scrub: true
+      //   ② pinTl 에 pinBg 를 blur(12px), scale 1.06, duration 1, ease "none" 으로 .to
+      //   ③ photos 마다 index * 0.22 초 지점에
+      //        - add 로 함수 넣기 : zIndex 를 100 + index, glitch 클래스 붙이고 0.4초 뒤 제거
+      //        - fromTo : { opacity: 0, y: 200, rotate: 짝수번째 -4 / 홀수번째 4 }
+      //                 → { opacity: 1, y: 0, rotate: 짝수번째 -5 / 홀수번째 5, duration: 0.85, ease: "power3.out" }
+      // ▶ 힌트
+      //   - 버그 ① 선택자 ".pin scene" 은 "pin 태그 안의 scene 태그" 라는 뜻. 클래스 이름은 pin_scene
+      //   - 버그 ② 타임라인 뒤의 / 는 "나누기" 연산자입니다. 문장 끝은 ; 이어야 해요.
+      //            (pinTl 을 만들기도 전에 pinTl.to 를 불러서 에러가 납니다)
+      //   - 버그 ③ 오타. gsap 철자를 확인하세요. (함수가 실행될 때에야 에러가 나서 찾기 어려움)
+      //   - index % 2 ? 5 : -5  → index 가 0, 2 면 -5 / 1 이면 5
+      //   - 다 풀고 페이지를 스크롤하면 사진 무대가 화면에 고정된 채로 사진들이 올라옵니다.
+      // ▶ 기대 결과: [trigger 가 .pin_scene 인지, [pin, scrub], 사진 tween 시작 시간들, 끝났을 때 zIndex 들, rotate 들, 배경 scale]
+      //   → [true, [true, true], [0, 0.22, 0.44], ["100", "101", "102"], [-5, 5, -5], 1.06]
+      const pinBg = document.getElementById("pin_bg"); // (수정하지 마세요)
+      const photos = gsap.utils.toArray(".photo"); // (수정하지 마세요)
+      let pinTl;
+      // 여기에 작성
+      pinTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".pin_scene",
+          start: "top top",
+          end: "+=300",
+          pin: true,
+          scrub: true,
+        },
+      });
+      pinTl.to(pinBg, {
+        filter: "blur(12px)",
+        scale: 1.06,
+        duration: 1,
+        ease: "none",
+      });
+      photos.forEach((photo, index) => {
+        pinTl.add(() => {
+          photo.style.zIndex = String(100 + index);
+          photo.classList.add("glitch");
+          gsap.delayedCall(0.4, () => photo.classList.remove("glitch"));
+        }, index * 0.22);
+        pinTl.fromTo(
+          photo,
+          { opacity: 0, y: 200, rotate: index % 2 ? 4 : -4 },
+          {
+            opacity: 1,
+            y: 0,
+            rotate: index % 2 ? 5 : -5,
+            duration: 0.85,
+            ease: "power3.out",
+          },
+          index * 0.22,
+        );
+      });
+
+      if (pinTl && pinTl.scrollTrigger) {
+        const st14 = pinTl.scrollTrigger; // (수정하지 마세요)
+        const photoTweens = pinTl
+          .getChildren(false, true, false)
+          .filter((t) => t.targets().some((el) => el.classList && el.classList.contains("photo")));
+        const starts = photoTweens.map((t) => r(t.startTime()));
+        pinTl.progress(1);
+        check(
+          14,
+          [
+            st14.trigger === document.querySelector(".pin_scene"),
+            [st14.vars.pin, st14.vars.scrub],
+            starts,
+            photos.map((p) => p.style.zIndex),
+            photos.map((p) => r(g(p, "rotation"))),
+            r(g(pinBg, "scale")),
+          ],
+          [true, [true, true], [0, 0.22, 0.44], ["100", "101", "102"], [-5, 5, -5], 1.06],
+        );
+      } else check(14, "pinTl 에 scrollTrigger 타임라인을 저장하세요", "timeline");
+    </script>
+  </body>
+</html>
