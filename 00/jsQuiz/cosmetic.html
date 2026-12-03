@@ -528,7 +528,9 @@
       //   ※ 다 풀고 ≡ 버튼을 누르면 메뉴 글자가 하나씩 차례로 올라옵니다.
       // 여기에 작성
       const $del = document.querySelectorAll("header .fix .gnb > ul > li");
-      $del.forEach((li, index) => {li.style.transitionDelay = `${0.2 * (index + 1)}s`})
+      $del.forEach((li, index) => {
+        li.style.transitionDelay = `${0.2 * (index + 1)}s`;
+      });
 
       check(
         5,
@@ -560,9 +562,8 @@
       let aosNames, aosDelays;
       // 여기에 작성
       const lis = document.querySelectorAll(".products li");
-      aosNames = [...lis].map(li => li.dataset.aos);
-      aosDelays = [...lis].map(li => Number(li.dataset.aosDelay));
-      
+      aosNames = [...lis].map((li) => li.dataset.aos);
+      aosDelays = [...lis].map((li) => Number(li.dataset.aosDelay));
 
       check(
         6,
@@ -630,7 +631,7 @@
 
         .products li:nth-child(4) {background-image: url(${IMG}product04.jpg);}
       `);
-        
+
       const fileName = (bg) => (bg.match(/([^/"]+)"?\)$/) || [])[1] || bg; // (수정하지 마세요)
       check(
         8,
@@ -718,7 +719,10 @@
         "sns5.jpg",
       ]; // (수정하지 마세요)
       // 여기에 작성
-      const ig = snsFiles.map((file, i) => `<li><a href="#""><img src="${IMG + file}" alt="instagram ${i + 1}"/></a></li>`);
+      const ig = snsFiles.map(
+        (file, i) =>
+          `<li><a href="#""><img src="${IMG + file}" alt="instagram ${i + 1}"/></a></li>`,
+      );
       document.querySelector(".sns").innerHTML = ig.join("");
 
       const snsImgs = document.querySelectorAll(".sns li a img"); // (수정하지 마세요)
@@ -766,7 +770,14 @@
       //   → ["hidden", "12px", "cover", true]
       css(`
         /* 여기에 작성 */
-
+        .sns li {
+        overflow: hidden;
+        border-radius: 12px;
+        }
+        .sns img {
+        width: 100%; height: 100%;
+        object-fit: cover;
+        }
       `);
 
       const snsLi = document.querySelector(".sns li"); // (수정하지 마세요)
@@ -806,6 +817,11 @@
       //   ※ 다 풀고 페이지를 내렸다 올리면 header 상단 바 색이 바뀝니다.
       function updateHeader(y) {
         // 여기에 작성
+        if (y > 100) {
+          $header.classList.add("sc");
+        } else {
+          $header.classList.remove("sc");
+        }
       }
       // 여기에 작성 (scroll 이벤트)
 
