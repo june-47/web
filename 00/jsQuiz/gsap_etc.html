@@ -601,6 +601,12 @@
       let lastY = 0; // (수정하지 마세요)
       function onScrollY(y) {
         // 여기에 작성
+        if (y> lastY + 4 && y > 120) {
+          siteHeader.style.transform = "translateY(-100%)"
+        } else if (y < lastY - 4) {
+          siteHeader.style.transform = "translateY(0)"
+        }
+        lastY = y;
       }
 
       const s6 = [60, 200, 202, 100, 103].map((y) => {
