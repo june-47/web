@@ -422,6 +422,11 @@
       // ▶ 기대 결과: [그라데이션인지, 글자 모양으로 잘렸는지, 글자 채우기 색] → [true, true, "rgba(0, 0, 0, 0)"]
       css(`
         /* 여기에 작성 */
+        .title_gra {
+        background-image: linear-gradient(to right, #1a1809, #fdb85f);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent; }
       `);
 
       const gra = document.querySelector(".title_gra"); // (수정하지 마세요)
@@ -452,6 +457,9 @@
       // ▶ 기대 결과: [is_open 없을 때, 있을 때] → ["none", "block"]
       css(`
         /* 여기에 작성 */
+        .mobile_panel.is_open {
+        display: block;
+        }
       `);
 
       const $panel = document.getElementById("mobile_panel"); // (수정하지 마세요)
@@ -480,6 +488,10 @@
       const menuToggle = document.getElementById("menu_toggle"); // (수정하지 마세요)
       const mobilePanel = document.querySelector(".mobile_panel"); // (수정하지 마세요)
       // 여기에 작성
+      menuToggle.addEventListener('click', () => {
+        const isOpen = mobilePanel.classList.toggle("is_open");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+      })
 
       const panelState = () => [
         mobilePanel.classList.contains("is_open"),
@@ -516,8 +528,14 @@
       const navLinks = document.querySelectorAll(".mobile_nav a, .primary_nav a"); // (수정하지 마세요)
       function closeMobileMenu() {
         // 여기에 작성
+        mobilePanel.classList.remove("is_open");
+        menuToggle.setAttribute("aria-expanded","false")
       }
       // 여기에 작성 (b)
+      navLinks.forEach((link) => link.addEventListener("click", (e) => {
+        e.preventDefault();
+        closeMobileMenu();
+      }))
 
       closeMobileMenu(); // (수정하지 마세요)
       const s4a = panelState();
@@ -542,6 +560,7 @@
       //              setActiveByHref("#contact") → ["#contact", "#contact"]  (켜진 링크들의 href)
       function setActiveByHref(href) {
         // 여기에 작성
+       navLinks.forEach((link) => link.classList.toggle("is_active", link.getAttribute("href") === (href)))
       }
 
       const activeHrefs = () =>
